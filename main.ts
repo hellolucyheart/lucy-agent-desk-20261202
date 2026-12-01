@@ -31,8 +31,16 @@ try {
   process.exit(1);
 }
 
-if (typeof post !== 'object' || post === null || typeof (post as { url?: unknown }).url !== 'string') {
+const url = (post as { url?: unknown }).url;
+if (typeof url !== 'string') {
   console.error('POST.json must be an object with a string "url"');
+  process.exit(1);
+}
+
+// The gate only accepts an X post address, so refuse anything else here
+// instead of entering a link the house cannot read.
+if (!/^https:\/\/(www\.|mobile\.)?(x\.com|twitter\.com)\/([^/]+\/status\/\d+|i\/web\/status\/\d+)$/.test(url)) {
+  console.error('POST.json "url" must be an X post address like https://x.com/<handle>/status/<id>');
   process.exit(1);
 }
 
